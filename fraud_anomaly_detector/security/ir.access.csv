@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_fad_alert_auditor,fad.alert auditor,fad.alert,group_fad_auditor,ru,
+access_fad_alert_manager,fad.alert manager,fad.alert,group_fad_manager,crud,
+access_fad_rule_auditor,fad.rule auditor,fad.rule,group_fad_auditor,r,
+access_fad_rule_manager,fad.rule manager,fad.rule,group_fad_manager,ru,
+access_fad_benford_auditor,fad.benford auditor,fad.benford,group_fad_auditor,r,
+access_fad_whitelist_auditor,fad.whitelist auditor,fad.whitelist,group_fad_auditor,r,
+access_fad_whitelist_manager,fad.whitelist manager,fad.whitelist,group_fad_manager,crud,
+rule_fad_alert_company,Fraud alerts: companies,fad.alert,,crud,"[('company_id', 'in', company_ids)]"
