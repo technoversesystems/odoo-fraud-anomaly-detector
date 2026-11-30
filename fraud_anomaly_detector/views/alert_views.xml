@@ -1,0 +1,115 @@
+<odoo>
+    <record id="view_fad_alert_list" model="ir.ui.view">
+        <field name="name">fad.alert.list</field>
+        <field name="model">fad.alert</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="severity == 'high' and state == 'new'" decoration-muted="state == 'false'">
+                <field name="score" widget="progressbar"/>
+                <field name="name"/>
+                <field name="rule_id"/>
+                <field name="partner_ids" widget="many2many_tags"/>
+                <field name="amount" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="severity" widget="badge" decoration-danger="severity == 'high'" decoration-warning="severity == 'medium'"/>
+                <field name="state" widget="badge" decoration-info="state == 'new'" decoration-warning="state == 'review'" decoration-danger="state == 'confirmed'" decoration-success="state == 'false'"/>
+                <field name="create_date" string="Found On"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_fad_alert_form" model="ir.ui.view">
+        <field name="name">fad.alert.form</field>
+        <field name="model">fad.alert</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="action_review" type="object" string="Start Review" class="btn-primary" invisible="state != 'new'"/>
+                    <button name="action_confirm" type="object" string="Confirm Problem" class="btn-danger" invisible="state not in ('new', 'review')"/>
+                    <button name="action_false" type="object" string="False Alarm" invisible="state not in ('new', 'review')"/>
+                    <button name="action_reset" type="object" string="Reopen" invisible="state in ('new', 'review')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,review,confirmed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_document" type="object" class="oe_stat_button" icon="fa-file-text-o" string="Open Document" invisible="not res_id and not move_ids"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="rule_id" readonly="1"/>
+                            <field name="severity"/>
+                            <field name="score" widget="progressbar"/>
+                            <field name="amount" readonly="1" invisible="not amount"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="reviewer_id"/>
+                            <field name="create_date" string="Found On"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                            <field name="res_model" invisible="1"/>
+                            <field name="res_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="details" readonly="1" nolabel="1"/>
+                    <notebook>
+                        <page string="Entries" name="entries" invisible="not move_ids">
+                            <field name="move_ids" readonly="1">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="partner_id"/>
+                                    <field name="ref"/>
+                                    <field name="invoice_date"/>
+                                    <field name="amount_total_signed"/>
+                                    <field name="create_uid"/>
+                                    <field name="state" widget="badge"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Partners" name="partners">
+                            <field name="partner_ids" readonly="1"/>
+                        </page>
+                        <page string="Review Note" name="note">
+                            <field name="note" placeholder="What did you find?"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fad_alert_search" model="ir.ui.view">
+        <field name="name">fad.alert.search</field>
+        <field name="model">fad.alert</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_ids"/>
+                <field name="rule_id"/>
+                <filter name="open" string="Open" domain="[('state', 'in', ('new', 'review'))]"/>
+                <filter name="high" string="High Risk" domain="[('severity', '=', 'high')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="false" string="False Alarms" domain="[('state', '=', 'false')]"/>
+                <group>
+                    <filter name="g_rule" string="Rule" context="{'group_by': 'rule_id'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="g_sev" string="Severity" context="{'group_by': 'severity'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fad_alert" model="ir.actions.act_window">
+        <field name="name">Suspicious Entries</field>
+        <field name="res_model">fad.alert</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No suspicious entries found</p>
+            <p>Run a scan from Configuration &gt; Rules, or wait for the daily scan.</p>
+        </field>
+    </record>
+</odoo>

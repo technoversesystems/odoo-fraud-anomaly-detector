@@ -1,0 +1,73 @@
+<odoo>
+    <record id="view_fad_rule_list" model="ir.ui.view">
+        <field name="name">fad.rule.list</field>
+        <field name="model">fad.rule</field>
+        <field name="arch" type="xml">
+            <tree create="0">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="severity" widget="badge"/>
+                <field name="alert_count" string="Alerts"/>
+                <field name="last_run"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_fad_rule_form" model="ir.ui.view">
+        <field name="name">fad.rule.form</field>
+        <field name="model">fad.rule</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="action_run" type="object" string="Run Now" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_alerts" type="object" class="oe_stat_button" icon="fa-exclamation-triangle">
+                            <field name="alert_count" widget="statinfo" string="Alerts"/>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="severity"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="lookback_days"/>
+                            <field name="days_window"/>
+                            <field name="hour_from" invisible="code not in ('off_hours_payment', 'off_hours_bank')"/>
+                            <field name="hour_to" invisible="code not in ('off_hours_payment', 'off_hours_bank')"/>
+                            <field name="check_weekend" invisible="code not in ('off_hours_payment', 'off_hours_bank')"/>
+                            <field name="min_amount"/>
+                            <field name="min_count" invisible="code != 'benford'"/>
+                            <field name="round_to" invisible="code != 'round_amount'"/>
+                            <field name="limit_amount" invisible="code != 'below_limit'"/>
+                            <field name="band_pct" invisible="code != 'below_limit'"/>
+                            <field name="max_discount" invisible="code != 'high_discount'"/>
+                            <field name="last_run"/>
+                        </group>
+                    </group>
+                    <field name="description" nolabel="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_fad_rule" model="ir.actions.act_window">
+        <field name="name">Detection Rules</field>
+        <field name="res_model">fad.rule</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <record id="action_fad_scan_now" model="ir.actions.server">
+        <field name="name">Scan Now</field>
+        <field name="model_id" ref="model_fad_rule"/>
+        <field name="state">code</field>
+        <field name="code">n = model.search([])._run_scan()
+action = {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {'title': 'Scan finished', 'message': '%s new suspicious entries found.' % n, 'type': 'success' if not n else 'warning', 'next': {'type': 'ir.actions.act_window_close'}}}</field>
+    </record>
+</odoo>
