@@ -1,0 +1,81 @@
+<odoo>
+    <record id="view_fad_alert_graph" model="ir.ui.view">
+        <field name="name">fad.alert.graph</field>
+        <field name="model">fad.alert</field>
+        <field name="arch" type="xml">
+            <graph string="Suspicious Entries" type="bar" stacked="1">
+                <field name="rule_id" type="row"/>
+                <field name="severity" type="col"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_fad_alert_pivot" model="ir.ui.view">
+        <field name="name">fad.alert.pivot</field>
+        <field name="model">fad.alert</field>
+        <field name="arch" type="xml">
+            <pivot string="Suspicious Entries">
+                <field name="main_partner_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_fad_alert_search_dash" model="ir.ui.view">
+        <field name="name">fad.alert.search.dash</field>
+        <field name="model">fad.alert</field>
+        <field name="inherit_id" ref="view_fad_alert_search"/>
+        <field name="arch" type="xml">
+            <filter name="g_sev" position="after">
+                <filter name="g_partner" string="Partner" context="{'group_by': 'main_partner_id'}"/>
+                <filter name="g_user" string="Done By" context="{'group_by': 'user_id'}"/>
+                <filter name="g_month" string="Month" context="{'group_by': 'create_date:month'}"/>
+            </filter>
+        </field>
+    </record>
+    <record id="action_fad_dashboard" model="ir.actions.act_window">
+        <field name="name">Risk Dashboard</field>
+        <field name="res_model">fad.alert</field>
+        <field name="view_mode">graph,pivot,list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+
+    <record id="view_partner_fad_list" model="ir.ui.view">
+        <field name="name">res.partner.fad.list</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <tree create="0">
+                <field name="display_name" string="Partner"/>
+                <field name="fad_risk" widget="progressbar"/>
+                <field name="fad_alert_count"/>
+                <field name="email" optional="show"/>
+                <field name="phone" optional="show"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_fad_risk_partners" model="ir.actions.act_window">
+        <field name="name">Risky Partners</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_partner_fad_list"/>
+        <field name="domain">[('fad_risk', '>', 0)]</field>
+    </record>
+
+    <record id="view_partner_form_fad" model="ir.ui.view">
+        <field name="name">res.partner.form.fad</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_fad_alerts" type="object" class="oe_stat_button" icon="fa-shield"
+                        groups="fraud_anomaly_detector.group_fad_auditor" attrs="{'invisible': [('fad_alert_count', '=', False)]}">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value"><field name="fad_risk"/>/100</span>
+                        <span class="o_stat_text">Fraud Risk</span>
+                    </div>
+                </button>
+                <field name="fad_alert_count" invisible="1"/>
+            </div>
+        </field>
+    </record>
+</odoo>

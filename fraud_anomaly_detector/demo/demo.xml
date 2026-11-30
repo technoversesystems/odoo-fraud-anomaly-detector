@@ -1,0 +1,3 @@
+<odoo>
+    <function model="fad.alert" name="_fad_demo"/>
+</odoo>
