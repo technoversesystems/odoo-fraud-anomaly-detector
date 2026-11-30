@@ -1,0 +1,104 @@
+<odoo>
+    <record id="view_fad_whitelist_list" model="ir.ui.view">
+        <field name="name">fad.whitelist.list</field>
+        <field name="model">fad.whitelist</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="partner_id"/>
+                <field name="rule_id" placeholder="All rules"/>
+                <field name="reason"/>
+                <field name="date_to"/>
+                <field name="user_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_fad_whitelist_form" model="ir.ui.view">
+        <field name="name">fad.whitelist.form</field>
+        <field name="model">fad.whitelist</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="partner_id"/>
+                    <field name="rule_id" placeholder="All rules"/>
+                    <field name="reason" placeholder="e.g. Monthly rent, fixed amount"/>
+                    <field name="date_to"/>
+                    <field name="company_id" invisible="1"/>
+                </group>
+            </form>
+        </field>
+    </record>
+    <record id="action_fad_whitelist" model="ir.actions.act_window">
+        <field name="name">Exceptions</field>
+        <field name="res_model">fad.whitelist</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No exceptions</p>
+            <p>Add a partner here to stop alerts for one rule or all rules, for example a landlord paid the same round amount every month.</p>
+        </field>
+    </record>
+
+    <record id="view_fad_alert_form_wl" model="ir.ui.view">
+        <field name="name">fad.alert.form.whitelist</field>
+        <field name="model">fad.alert</field>
+        <field name="inherit_id" ref="view_fad_alert_form"/>
+        <field name="arch" type="xml">
+            <button name="action_false" position="after">
+                <button name="action_whitelist" type="object" string="Add Exception" groups="fraud_anomaly_detector.group_fad_manager" attrs="{'invisible': ['|', ('state', 'not in', ['new', 'review']), ('main_partner_id', '=', False)]}"
+                       />
+                <field name="main_partner_id" invisible="1"/>
+            </button>
+        </field>
+    </record>
+
+    <record id="action_report_fad_audit" model="ir.actions.report">
+        <field name="name">Fraud Audit Report</field>
+        <field name="model">fad.alert</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fraud_anomaly_detector.report_fad_audit</field>
+        <field name="report_file">fraud_anomaly_detector.report_fad_audit</field>
+        <field name="print_report_name">'Fraud Audit Report'</field>
+        <field name="binding_model_id" ref="model_fad_alert"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_fad_audit">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <h2>Fraud Audit Report</h2>
+                    <p>
+                        Printed <span t-out="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d %H:%M')"/>
+                        by <span t-out="user.name"/>.
+                        <span t-out="len(docs)"/> alert(s):
+                        <span t-out="len(docs.filtered(lambda a: a.state == 'confirmed'))"/> confirmed,
+                        <span t-out="len(docs.filtered(lambda a: a.state == 'false'))"/> false alarms,
+                        <span t-out="len(docs.filtered(lambda a: a.state in ('new', 'review')))"/> open.
+                    </p>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr><th>Score</th><th>Alert</th><th>Rule</th><th>Partner</th><th class="text-end">Amount</th><th>Status</th><th>Reviewer</th></tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="docs" t-as="a">
+                                <tr>
+                                    <td t-out="a.score"/>
+                                    <td>
+                                        <strong t-out="a.name"/>
+                                        <div class="text-muted small" t-out="a.details"/>
+                                        <div t-if="a.note" class="small"><em>Note: </em><span t-out="a.note"/></div>
+                                    </td>
+                                    <td t-out="a.rule_id.name"/>
+                                    <td t-out="a.main_partner_id.display_name"/>
+                                    <td class="text-end"><span t-if="a.amount" t-field="a.amount" t-options="{'widget': 'monetary', 'display_currency': a.currency_id}"/></td>
+                                    <td><span t-field="a.state"/></td>
+                                    <td t-out="a.reviewer_id.name"/>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
