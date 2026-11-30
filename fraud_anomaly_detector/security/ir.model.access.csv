@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fad_alert_auditor,fad.alert auditor,model_fad_alert,group_fad_auditor,1,1,0,0
+access_fad_alert_manager,fad.alert manager,model_fad_alert,group_fad_manager,1,1,1,1
+access_fad_rule_auditor,fad.rule auditor,model_fad_rule,group_fad_auditor,1,0,0,0
+access_fad_rule_manager,fad.rule manager,model_fad_rule,group_fad_manager,1,1,0,0
+access_fad_benford_auditor,fad.benford auditor,model_fad_benford,group_fad_auditor,1,0,0,0
+access_fad_whitelist_auditor,fad.whitelist auditor,model_fad_whitelist,group_fad_auditor,1,0,0,0
+access_fad_whitelist_manager,fad.whitelist manager,model_fad_whitelist,group_fad_manager,1,1,1,1

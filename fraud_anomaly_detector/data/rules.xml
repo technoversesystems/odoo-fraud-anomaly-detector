@@ -1,0 +1,139 @@
+<odoo noupdate="1">
+    <record id="rule_duplicate_bill" model="fad.rule">
+        <field name="name">Duplicate vendor bills</field>
+        <field name="code">duplicate_bill</field>
+        <field name="sequence">10</field>
+        <field name="severity">high</field>
+        <field name="days_window">7</field>
+        <field name="description">Two posted bills from the same vendor with the same total, and the same vendor reference or dated within the window.</field>
+    </record>
+    <record id="rule_shared_bank" model="fad.rule">
+        <field name="name">Bank account shared by partners</field>
+        <field name="code">shared_bank</field>
+        <field name="sequence">20</field>
+        <field name="severity">high</field>
+        <field name="description">The same bank account number is saved on two or more different partners (vendors, employees or customers).</field>
+    </record>
+    <record id="rule_off_hours_payment" model="fad.rule">
+        <field name="name">Payments created or changed after hours</field>
+        <field name="code">off_hours_payment</field>
+        <field name="sequence">30</field>
+        <field name="severity">medium</field>
+        <field name="description">Payments created or edited outside office hours or on a weekend, in the time zone of the user who did it.</field>
+    </record>
+    <record id="rule_off_hours_bank" model="fad.rule">
+        <field name="name">Bank details changed after hours</field>
+        <field name="code">off_hours_bank</field>
+        <field name="sequence">40</field>
+        <field name="severity">high</field>
+        <field name="description">Partner bank accounts added or edited outside office hours or on a weekend.</field>
+    </record>
+    <record id="rule_round_amount" model="fad.rule">
+        <field name="name">Suspicious round amounts</field>
+        <field name="code">round_amount</field>
+        <field name="sequence">50</field>
+        <field name="severity">low</field>
+        <field name="description">Vendor bills and outgoing payments with an exact round total (for example 5,000.00). Real invoices with tax rarely end in round numbers.</field>
+    </record>
+    <record id="rule_below_limit" model="fad.rule">
+        <field name="name">Amounts just below the approval limit</field>
+        <field name="code">below_limit</field>
+        <field name="sequence">60</field>
+        <field name="severity">medium</field>
+        <field name="description">Vendor bills and outgoing payments just under the approval limit, a common way to avoid a second approval. Several from one vendor in 30 days raise the score.</field>
+    </record>
+    <record id="rule_high_discount" model="fad.rule">
+        <field name="name">Discount above the limit</field>
+        <field name="code">high_discount</field>
+        <field name="sequence">70</field>
+        <field name="severity">medium</field>
+        <field name="description">Posted customer invoices with a line discount above the allowed maximum. Shows who gave the discount and how much revenue it cost.</field>
+    </record>
+    <record id="rule_benford" model="fad.rule">
+        <field name="name">Benford's law test</field>
+        <field name="code">benford</field>
+        <field name="sequence">80</field>
+        <field name="severity">medium</field>
+        <field name="description">Compares the first digits of each vendor's bill totals with Benford's law. Made-up numbers usually break the natural pattern.</field>
+    </record>
+    <record id="rule_future_date" model="fad.rule">
+        <field name="name">Entries dated in the future</field>
+        <field name="code">future_date</field>
+        <field name="sequence">90</field>
+        <field name="severity">medium</field>
+        <field name="description">Posted entries with an accounting date more than the window in the future.</field>
+        <field name="days_window">30</field>
+    </record>
+    <record id="rule_backdated" model="fad.rule">
+        <field name="name">Backdated entries</field>
+        <field name="code">backdated</field>
+        <field name="sequence">100</field>
+        <field name="severity">medium</field>
+        <field name="description">Entries posted with a date far before the day they were created (window in days).</field>
+        <field name="days_window">30</field>
+    </record>
+    <record id="rule_vendor_is_user" model="fad.rule">
+        <field name="name">Vendor matches an employee</field>
+        <field name="code">vendor_is_user</field>
+        <field name="sequence">110</field>
+        <field name="severity">high</field>
+        <field name="description">Vendor email, phone or VAT is the same as an internal user.</field>
+    </record>
+    <record id="rule_unmatched_payment" model="fad.rule">
+        <field name="name">Payments without a bill</field>
+        <field name="code">unmatched_payment</field>
+        <field name="sequence">120</field>
+        <field name="severity">medium</field>
+        <field name="description">Outgoing payments not matched to any bill after the window (days).</field>
+        <field name="days_window">30</field>
+    </record>
+    <record id="rule_vendor_overpaid" model="fad.rule">
+        <field name="name">Vendor paid more than billed</field>
+        <field name="code">vendor_overpaid</field>
+        <field name="sequence">130</field>
+        <field name="severity">high</field>
+        <field name="description">Vendors whose payable account has a debit balance: you paid more than they billed.</field>
+        <field name="min_amount">1</field>
+    </record>
+    <record id="rule_new_vendor_big" model="fad.rule">
+        <field name="name">Large payment to a new vendor</field>
+        <field name="code">new_vendor_big</field>
+        <field name="sequence">140</field>
+        <field name="severity">high</field>
+        <field name="description">Vendor created in the last window days receives a bill or payment above the minimum amount.</field>
+        <field name="days_window">30</field>
+        <field name="min_amount">5000</field>
+    </record>
+    <record id="rule_bank_change_payment" model="fad.rule">
+        <field name="name">Payment right after a bank change</field>
+        <field name="code">bank_change_payment</field>
+        <field name="sequence">150</field>
+        <field name="severity">high</field>
+        <field name="description">Outgoing payment within the window (days) after the vendor bank account was added or changed.</field>
+        <field name="days_window">7</field>
+    </record>
+    <record id="rule_dormant_vendor" model="fad.rule">
+        <field name="name">Dormant vendor billing again</field>
+        <field name="code">dormant_vendor</field>
+        <field name="sequence">160</field>
+        <field name="severity">medium</field>
+        <field name="description">A vendor with no bills for the window (days) suddenly bills above the minimum amount.</field>
+        <field name="days_window">365</field>
+        <field name="min_amount">1000</field>
+    </record>
+    <record id="rule_manual_cash_entry" model="fad.rule">
+        <field name="name">Manual cash or bank entries</field>
+        <field name="code">manual_cash_entry</field>
+        <field name="sequence">170</field>
+        <field name="severity">medium</field>
+        <field name="description">Manual journal entries on cash or bank journals above the minimum amount (not from a payment or statement).</field>
+        <field name="min_amount">1000</field>
+    </record>
+    <record id="rule_duplicate_vendor" model="fad.rule">
+        <field name="name">Duplicate vendors</field>
+        <field name="code">duplicate_vendor</field>
+        <field name="sequence">180</field>
+        <field name="severity">low</field>
+        <field name="description">Two vendors share the same VAT, email or phone. Can hide double payments.</field>
+    </record>
+</odoo>

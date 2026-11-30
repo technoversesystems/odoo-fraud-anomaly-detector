@@ -1,0 +1,48 @@
+<odoo>
+    <record id="view_fad_benford_graph" model="ir.ui.view">
+        <field name="name">fad.benford.graph</field>
+        <field name="model">fad.benford</field>
+        <field name="arch" type="xml">
+            <graph string="Benford's Law" type="bar" stacked="0">
+                <field name="digit" type="row"/>
+                <field name="series" type="col"/>
+                <field name="pct" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_fad_benford_list" model="ir.ui.view">
+        <field name="name">fad.benford.list</field>
+        <field name="model">fad.benford</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="scope"/>
+                <field name="digit"/>
+                <field name="series"/>
+                <field name="count"/>
+                <field name="pct"/>
+                <field name="mad"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_fad_benford_search" model="ir.ui.view">
+        <field name="name">fad.benford.search</field>
+        <field name="model">fad.benford</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <filter name="all" string="All Vendors" domain="[('partner_id', '=', False)]"/>
+                <filter name="g_scope" string="Vendor" context="{'group_by': 'scope'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_fad_benford" model="ir.actions.act_window">
+        <field name="name">Benford's Law</field>
+        <field name="res_model">fad.benford</field>
+        <field name="view_mode">graph,list</field>
+        <field name="context">{'search_default_all': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No data yet</p>
+            <p>Run the "Benford's law test" rule. Bars show how often each first digit (1-9) appears in your vendor bill totals compared with Benford's law.</p>
+        </field>
+    </record>
+</odoo>

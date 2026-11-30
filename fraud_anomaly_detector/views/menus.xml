@@ -1,0 +1,14 @@
+<odoo>
+    <menuitem id="menu_fad_root" name="Fraud Detector" web_icon="fraud_anomaly_detector,static/description/icon.png"
+              groups="group_fad_auditor" sequence="60"/>
+    <menuitem id="menu_fad_alerts" name="Suspicious Entries" parent="menu_fad_root" action="action_fad_alert" sequence="10"/>
+    <menuitem id="menu_fad_scan" name="Scan Now" parent="menu_fad_root" action="action_fad_scan_now" sequence="20" groups="group_fad_manager"/>
+    <menuitem id="menu_fad_reports" name="Reports" parent="menu_fad_root" sequence="50"/>
+    <menuitem id="menu_fad_dashboard" name="Risk Dashboard" parent="menu_fad_reports" action="action_fad_dashboard" sequence="5"/>
+    <menuitem id="menu_fad_risk_partners" name="Risky Partners" parent="menu_fad_reports" action="action_fad_risk_partners" sequence="7"/>
+    <menuitem id="menu_fad_benford" name="Benford's Law" parent="menu_fad_reports" action="action_fad_benford" sequence="10"/>
+    <menuitem id="menu_fad_config" name="Configuration" parent="menu_fad_root" sequence="90" groups="group_fad_manager"/>
+    <menuitem id="menu_fad_settings" name="Settings" parent="menu_fad_config" action="action_fad_settings" sequence="1"/>
+    <menuitem id="menu_fad_rules" name="Rules" parent="menu_fad_config" action="action_fad_rule" sequence="10"/>
+    <menuitem id="menu_fad_whitelist" name="Exceptions" parent="menu_fad_config" action="action_fad_whitelist" sequence="20"/>
+</odoo>
